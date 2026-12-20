@@ -145,6 +145,7 @@ body{
 .it .n{flex:1;min-width:0}
 .it .t{font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .it .s{font-size:12px;color:var(--mut);margin-top:2px;display:flex;gap:6px;align-items:center}
+.tag{background:var(--fill);border-radius:5px;padding:1px 6px;font-size:11px;font-weight:500;color:var(--mut)}
 .it .a{font-size:16px;font-weight:600;white-space:nowrap}
 .it .a.in{color:var(--green)}
 .empty{text-align:center;padding:30px 16px;color:var(--mut);font-size:14px;line-height:1.5}
@@ -179,11 +180,11 @@ svg text{fill:var(--mut);font-size:10px;font-family:inherit}
   position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));
   width:min(428px,calc(100% - 28px));background:var(--tab);
   backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
-  border:0.5px solid var(--sep);border-radius:28px;display:grid;grid-template-columns:repeat(4,1fr);
+  border:0.5px solid var(--sep);border-radius:28px;display:grid;grid-template-columns:repeat(5,1fr);
   padding:5px;box-shadow:0 8px 28px rgba(0,0,0,.14);z-index:25;
 }
 .tabs button{
-  border:0;background:none;color:var(--mut);padding:6px 4px;border-radius:22px;font-size:11px;font-weight:500;
+  border:0;background:none;color:var(--mut);padding:6px 2px;border-radius:22px;font-size:10px;font-weight:500;
   display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;
 }
 .tabs button span{font-size:18px;line-height:1}
@@ -295,12 +296,38 @@ footer{color:var(--mut);font-size:12px;text-align:center;margin:18px 0}
   <button class="btn-pri hide" id="tripAdd" style="margin-top:14px">+ Add expense to this trip</button>
 </div>
 
+<div id="v5" class="hide">
+  <div class="card hero">
+    <div class="hl"><span>Monthly fixed commitments</span></div>
+    <div class="big num"><small>RM</small><span id="recTotal">0.00</span></div>
+    <div class="meta"><span id="recCount">0 active items</span></div>
+  </div>
+  <div class="sec"><h2>Auto-logged each month</h2></div>
+  <div class="list" id="recList"></div>
+  <button class="btn-pri" id="recAdd" style="margin-top:14px">+ Add recurring expense</button>
+  <p class="note" style="text-align:center;margin-top:10px">Automatically logs into your feed on its set day each month when you open the app.</p>
+</div>
+
+<div class="modal-bg" id="recModal">
+  <div class="sheet">
+    <div class="grabber"></div>
+    <div class="sheet-h"><h3 id="rTitle">New recurring expense</h3><button id="recClose">✕</button></div>
+    <div class="fld"><label>Name</label><input id="rName" type="text" placeholder="e.g. Netflix, Phone bill, Rent"></div>
+    <div class="fld"><label>Amount (RM)</label><input id="rAmt" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0.00"></div>
+    <div class="fld"><label>Category</label><select id="rCat"></select></div>
+    <div class="fld"><label>Day of month (1–31)</label><input id="rDay" type="number" min="1" max="31" inputmode="numeric" value="1"></div>
+    <button class="btn-pri" id="rSave">Save recurring</button>
+    <button class="btn-del hide" id="rDel">Delete recurring</button>
+  </div>
+</div>
+
 <div id="v4" class="hide">
   <div class="card">
     <h3>Privacy</h3>
     <p class="data-note">All entries live strictly inside this phone's browser storage. Nothing is uploaded to any server or shared with anyone.</p>
-    <div class="kgrid" style="margin-bottom:0">
+    <div class="kgrid" style="grid-template-columns:repeat(3,1fr);margin-bottom:0">
       <div class="kp" style="box-shadow:none;background:var(--fill)"><div class="l">Entries</div><div class="v num" id="statCount">0</div></div>
+      <div class="kp" style="box-shadow:none;background:var(--fill)"><div class="l">Fixed</div><div class="v num" id="statRec">0</div></div>
       <div class="kp" style="box-shadow:none;background:var(--fill)"><div class="l">Trips</div><div class="v num" id="statTrips">0</div></div>
     </div>
   </div>
@@ -335,10 +362,11 @@ footer{color:var(--mut);font-size:12px;text-align:center;margin:18px 0}
 <footer id="foot">Saved locally on this phone · Works offline</footer>
 
 <div class="tabs">
-  <button id="t1" class="on"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span>Overview</button>
-  <button id="t2"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11"/><path d="M12 20V4"/><path d="M19 20v-7"/></svg></span>Stats</button>
-  <button id="t3"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16l20-8-8 14-3-6-9 0z"/><path d="M11 16l11-8"/></svg></span>Trips</button>
-  <button id="t4"><span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></span>Data</button>
+  <button id="t1" class="on"><span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span>Overview</button>
+  <button id="t2"><span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V11"/><path d="M12 20V4"/><path d="M19 20v-7"/></svg></span>Stats</button>
+  <button id="t5"><span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg></span>Fixed</button>
+  <button id="t3"><span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16l20-8-8 14-3-6-9 0z"/><path d="M11 16l11-8"/></svg></span>Trips</button>
+  <button id="t4"><span><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></span>Data</button>
 </div>
 
 <div class="modal-bg" id="addModal">
@@ -446,12 +474,46 @@ function loadStore(){
     return {
       expenses:Array.isArray(d.expenses)?d.expenses:[],
       trips:Array.isArray(d.trips)?d.trips:[],
+      recurring:Array.isArray(d.recurring)?d.recurring:[],
       categories:Array.isArray(d.categories)&&d.categories.length?d.categories:[...DEFAULT_CATS]
     };
-  }catch{return{expenses:[],trips:[],categories:[...DEFAULT_CATS]}}
+  }catch{return{expenses:[],trips:[],recurring:[],categories:[...DEFAULT_CATS]}}
 }
 let DB=loadStore();
 function saveStore(){localStorage.setItem(STORE_KEY,JSON.stringify(DB))}
+
+function nextYM(ym){
+  let y=+ym.slice(0,4),m=+ym.slice(5,7)+1;
+  if(m>12){m=1;y++}
+  return `${y}-${String(m).padStart(2,"0")}`;
+}
+function applyRecurring(){
+  const curD=todayMY(),curYM=curD.slice(0,7),curDay=+curD.slice(8,10);
+  let added=0;
+  for(const r of DB.recurring){
+    if(!r||!r.id||!r.name||!(Math.abs(r.amount)>0))continue;
+    let ym=(r.startYM&&/^\d{4}-\d{2}$/.test(r.startYM))?r.startYM:curYM;
+    const rawDay=Math.min(31,Math.max(1,parseInt(r.day,10)||1));
+    while(ym<=curYM){
+      const dim=new Date(Date.UTC(+ym.slice(0,4),+ym.slice(5,7),0)).getUTCDate();
+      const targetDay=Math.min(rawDay,dim);
+      if(ym<curYM||targetDay<=curDay){
+        const exists=DB.expenses.some(e=>e.recurringID===r.id&&String(e.date||"").slice(0,7)===ym);
+        if(!exists){
+          const ds=`${ym}-${String(targetDay).padStart(2,"0")}`;
+          DB.expenses.push({
+            id:uid(),recurringID:r.id,name:r.name,category:r.category||"Miscellaneous",
+            amount:-Math.round(Math.abs(r.amount)*100)/100,date:`${ds}T08:00:00+08:00`,currency:"myr"
+          });
+          added++;
+        }
+      }
+      ym=nextYM(ym);
+    }
+  }
+  if(added>0)saveStore();
+  return added;
+}
 
 let excl=new Set();
 try{excl=new Set(JSON.parse(localStorage.getItem(EXCL_KEY)||"[]"))}catch{}
@@ -459,13 +521,14 @@ const saveExcl=()=>localStorage.setItem(EXCL_KEY,JSON.stringify([...excl]));
 
 let E=[],nowYM=todayMY().slice(0,7),today=+todayMY().slice(8,10),months=[nowYM],idx=0;
 let filterType="all",filterCat="ALL",filterDay=null,searchQ="",isIncomeEntry=false,isEditIncome=false,activeDetId=null,delArmed=false,clrArmed=false;
-let tripSel=null,tripDelArmed=false;
+let tripSel=null,tripDelArmed=false,activeRecId=null,recDelArmed=false;
 
 function rebuild(){
+  applyRecurring();
   const curD=todayMY();nowYM=curD.slice(0,7);today=+curD.slice(8,10);
   E=DB.expenses.map(x=>{
     const d=new Date(new Date(x.date).getTime()+8*3600e3);
-    return{id:x.id,n:x.name,c:x.category||"Miscellaneous",a:x.amount,ym:d.toISOString().slice(0,7),day:d.getUTCDate(),ts:d.getTime(),ds:d.toISOString().slice(0,10)};
+    return{id:x.id,n:x.name,c:x.category||"Miscellaneous",a:x.amount,fixed:!!x.recurringID,ym:d.toISOString().slice(0,7),day:d.getUTCDate(),ts:d.getTime(),ds:d.toISOString().slice(0,10)};
   });
   const ms=[...new Set([...E.map(e=>e.ym),nowYM])].sort();
   months=ms;
@@ -475,12 +538,12 @@ function rebuild(){
 rebuild();idx=months.indexOf(nowYM);if(idx<0)idx=months.length-1;
 
 function show(v){
-  [1,2,3,4].forEach(i=>{$("v"+i).classList.toggle("hide",v!==i);$("t"+i).classList.toggle("on",v===i)});
+  [1,2,3,4,5].forEach(i=>{$("v"+i).classList.toggle("hide",v!==i);$("t"+i).classList.toggle("on",v===i)});
   $("mrow").classList.toggle("hide",v>=3);
-  if(v===4){$("statCount").textContent=DB.expenses.length;$("statTrips").textContent=DB.trips.length;clrArmed=false;$("clrBtn").textContent="Clear all data"}
+  if(v===4){$("statCount").textContent=DB.expenses.length;$("statRec").textContent=DB.recurring.length;$("statTrips").textContent=DB.trips.length;clrArmed=false;$("clrBtn").textContent="Clear all data"}
   window.scrollTo(0,0);
 }
-$("t1").onclick=()=>show(1);$("t2").onclick=()=>show(2);$("t3").onclick=()=>show(3);$("t4").onclick=()=>show(4);$("gostats").onclick=()=>show(2);
+$("t1").onclick=()=>show(1);$("t2").onclick=()=>show(2);$("t3").onclick=()=>show(3);$("t4").onclick=()=>show(4);$("t5").onclick=()=>show(5);$("gostats").onclick=()=>show(2);
 $("prev").onclick=()=>{if(idx>0){idx--;filterDay=null;render()}};
 $("next").onclick=()=>{if(idx<months.length-1){idx++;filterDay=null;render()}};
 
@@ -530,7 +593,7 @@ function renderFeedOnly(){
     return `<div class="day"><span>${dayLabel(ym,d)}</span><span class="num">${t>=0?"RM"+rm(t):"+RM"+rm(-t)}</span></div><div class="list">`+
       it.map(e=>{
         const [em,col]=ICON[e.c]||ICON.Other;
-        return `<div class="it" data-id="${esc(e.id)}"><div class="ic" style="background:${col}1f">${em}</div><div class="n"><div class="t">${esc(e.n)}</div><div class="s">${esc(e.c)}</div></div><div class="a num ${e.a>0?"in":""}">${e.a>0?"+":"−"}RM${rm(Math.abs(e.a))}</div></div>`;
+        return `<div class="it" data-id="${esc(e.id)}"><div class="ic" style="background:${col}1f">${em}</div><div class="n"><div class="t">${esc(e.n)}</div><div class="s">${esc(e.c)}${e.fixed?'<span class="tag">Fixed</span>':""}</div></div><div class="a num ${e.a>0?"in":""}">${e.a>0?"+":"−"}RM${rm(Math.abs(e.a))}</div></div>`;
       }).join("")+"</div>";
   }).join("");
 }
@@ -557,8 +620,51 @@ function renderTrips(){
   }).join(""):`<div class="card empty">Nothing logged in this trip yet</div>`;
 }
 
+function renderRecurring(){
+  const R=DB.recurring;
+  $("recTotal").textContent=rm(sum(R.map(r=>Math.abs(r.amount))));
+  $("recCount").textContent=R.length+(R.length===1?" active monthly item":" active monthly items");
+  $("recList").innerHTML=R.length?R.map(r=>{
+    const [em,col]=ICON[r.category]||ICON.Other;
+    return `<div class="it" data-rid="${esc(r.id)}"><div class="ic" style="background:${col}1f">${em}</div><div class="n"><div class="t">${esc(r.name)}</div><div class="s">${esc(r.category)} · Day ${r.day}</div></div><div class="a num">RM${rm(Math.abs(r.amount))}</div></div>`;
+  }).join(""):`<div class="empty">No recurring expenses yet.<br>Tap <b>+ Add recurring expense</b> below to auto-log fixed monthly bills.</div>`;
+}
+function openRecModal(item){
+  activeRecId=item?item.id:null;recDelArmed=false;
+  $("rTitle").textContent=item?"Edit recurring expense":"New recurring expense";
+  $("rName").value=item?item.name:"";
+  $("rAmt").value=item?Math.abs(item.amount).toFixed(2):"";
+  fillCatSelect($("rCat"),item?item.category:"Subscriptions");
+  $("rDay").value=item?(item.day||1):1;
+  $("rDel").classList.toggle("hide",!item);
+  $("rDel").textContent="Delete recurring";
+  $("recModal").classList.add("open");
+  if(!item)setTimeout(()=>$("rName").focus(),80);
+}
+$("recAdd").onclick=()=>openRecModal(null);
+$("recClose").onclick=()=>$("recModal").classList.remove("open");
+$("recList").onclick=e=>{const row=e.target.closest("[data-rid]");if(!row)return;const r=DB.recurring.find(x=>x.id===row.dataset.rid);if(r)openRecModal(r)};
+$("rSave").onclick=()=>{
+  const name=$("rName").value.trim(),amt=parseFloat($("rAmt").value),category=$("rCat").value,day=Math.min(31,Math.max(1,parseInt($("rDay").value,10)||1));
+  if(!name||!(amt>0)){alert("Enter a name and positive amount.");return}
+  if(activeRecId){
+    const r=DB.recurring.find(x=>x.id===activeRecId);
+    if(r){r.name=name;r.amount=-Math.round(amt*100)/100;r.category=category;r.day=day}
+  }else{
+    DB.recurring.push({id:uid(),name,amount:-Math.round(amt*100)/100,category,day,startYM:todayMY().slice(0,7)});
+  }
+  saveStore();rebuild();render();$("recModal").classList.remove("open");
+};
+$("rDel").onclick=()=>{
+  if(!activeRecId)return;
+  if(!recDelArmed){recDelArmed=true;$("rDel").textContent="Tap again to delete rule";return}
+  DB.recurring=DB.recurring.filter(x=>x.id!==activeRecId);
+  saveStore();rebuild();render();$("recModal").classList.remove("open");
+};
+
 function render(){
   renderTrips();
+  renderRecurring();
   const ym=months[idx]||nowYM,isCur=ym===nowYM;
   $("prev").disabled=idx===0;$("next").disabled=idx===months.length-1;
   $("mname").textContent=mlabel(ym,{month:"long"});$("myear").textContent=ym.slice(0,4);
@@ -780,9 +886,9 @@ $("impFile").onchange=e=>{
     try{
       const j=JSON.parse(rd.result);
       if(!Array.isArray(j.expenses))throw new Error("Invalid backup file");
-      DB={expenses:j.expenses,trips:Array.isArray(j.trips)?j.trips:[],categories:Array.isArray(j.categories)&&j.categories.length?j.categories:[...DEFAULT_CATS]};
+      DB={expenses:j.expenses,trips:Array.isArray(j.trips)?j.trips:[],recurring:Array.isArray(j.recurring)?j.recurring:[],categories:Array.isArray(j.categories)&&j.categories.length?j.categories:[...DEFAULT_CATS]};
       saveStore();rebuild();render();
-      $("statCount").textContent=DB.expenses.length;$("statTrips").textContent=DB.trips.length;
+      $("statCount").textContent=DB.expenses.length;$("statRec").textContent=DB.recurring.length;$("statTrips").textContent=DB.trips.length;
       showDataMsg(`Restored ${DB.expenses.length} entries`,true);
     }catch(err){showDataMsg("Could not read backup file",false)}
     e.target.value="";
@@ -791,9 +897,9 @@ $("impFile").onchange=e=>{
 };
 $("clrBtn").onclick=()=>{
   if(!clrArmed){clrArmed=true;$("clrBtn").textContent="Tap again to erase everything";return}
-  DB={expenses:[],trips:[],categories:[...DEFAULT_CATS]};
+  DB={expenses:[],trips:[],recurring:[],categories:[...DEFAULT_CATS]};
   excl.clear();saveExcl();saveStore();rebuild();render();
-  $("statCount").textContent="0";$("statTrips").textContent="0";
+  $("statCount").textContent="0";$("statRec").textContent="0";$("statTrips").textContent="0";
   clrArmed=false;$("clrBtn").textContent="Clear all data";
   showDataMsg("All data cleared",true);
 };
