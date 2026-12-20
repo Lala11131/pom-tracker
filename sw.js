@@ -1,7 +1,7 @@
 // Standalone phone-only Pom Tracker Service Worker.
 // Caches the static app shell so the app opens and works fully offline.
 // No backend or external network requests are used.
-const SHELL_CACHE = 'pom-friend-shell-v1';
+const SHELL_CACHE = 'pom-friend-shell-v2';
 const SHELL = [
   './',
   './index.html',
